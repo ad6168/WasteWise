@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no"/>
+<title>WasteWise ♻️</title>
+<style>
+  :root{
+    --bg:#080C0A;--panel:#0E1510;--card:#141C17;--card2:#1A2420;
+    --orange:#FF4D00;--gold:#FFD60A;--green:#22C55E;--teal:#14B8A6;
+    --blue:#3B82F6;--purple:#8B5CF6;--white:#F0F5F2;--off:#C8D8CE;
+    --gray:#6B8070;--muted:#3A4A3F;--border:#1E2E24;--b2:#243328;
+    --r:#EF4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#000;display:flex;justify-content:center;align-items:center;min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+  #app{width:100%;max-width:440px;height:100vh;background:var(--bg);display:flex;
+    flex-direction:column;overflow:hidden;position:relative}
+  ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:#2A3A30;border-radius:3px}
+  input,button{font-family:inherit}
+  input::placeholder{color:var(--muted)}
+  button{cursor:pointer;transition:all .15s;border:none;outline:none}
+  button:active{transform:scale(.96)}
+  .scr{flex:1;overflow-y:auto;padding:14px 14px 8px}
+
+  /* KEY MODAL */
+  #keyModal{position:absolute;inset:0;background:rgba(0,0,0,.85);z-index:999;
+    display:flex;align-items:center;justify-content:center;padding:20px}
+  .kmBox{background:var(--card2);border:1px solid var(--b2);border-radius:24px;
+    padding:28px 22px;width:100%;max-width:380px}
+  .kmBox h2{color:var(--white);font-size:20px;margin-bottom:6px}
+  .kmBox p{color:var(--gray);font-size:13px;line-height:1.6;margin-bottom:18px}
+  .kmBox input{width:100%;background:var(--panel);border:1px solid var(--b2);
+    color:var(--white);padding:12px 14px;border-radius:14px;font-size:13.5px;
+    margin-bottom:12px;outline:none}
+  .kmBox input:focus{border-color:var(--orange)}
+  .kmBox button{width:100%;background:linear-gradient(135deg,var(--orange),#FF6B35);
+    color:#fff;padding:14px;border-radius:14px;font-weight:800;font-size:15px;
+    box-shadow:0 4px 20px #FF4D0055}
+  .kmBox .note{color:var(--gray);font-size:11px;margin-top:10px;text-align:center}
+
+  /* HEADER */
+  #hdr{background:var(--panel);border-bottom:1px solid var(--border);
+    padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  .logo{width:38px;height:38px;border-radius:12px;
+    background:linear-gradient(135deg,var(--orange),#FF6B35);
+    display:flex;align-items:center;justify-content:center;font-size:20px;
+    box-shadow:0 2px 12px #FF4D0044}
+  .logoText b{color:var(--white);font-size:17px;font-weight:900;letter-spacing:-.3px}
+  .logoText b span{color:var(--orange)}
+  .logoText small{color:var(--gray);font-size:10px;letter-spacing:.3px}
+  .pts{background:#FFD60A18;border:1px solid #FFD60A44;border-radius:16px;
+    padding:4px 12px;display:flex;align-items:center;gap:6px}
+  .pts b{color:var(--gold);font-size:15px;font-weight:800}
+  .pts small{color:var(--gray);font-size:11px}
+  .lvl{color:var(--green);font-size:11px;font-weight:700;text-align:right;margin-top:2px}
+
+  /* TABS */
+  #tabs{background:var(--panel);border-top:1px solid var(--border);
+    display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0)}
+  .tab{flex:1;background:none;border:none;padding:10px 4px 12px;
+    display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+  .tab.active .tIcon{filter:none}
+  .tab .tIcon{font-size:22px;filter:grayscale(60%) opacity(.5);transition:filter .2s}
+  .tab .tLabel{font-size:10.5px;font-weight:500;color:var(--gray);transition:color .2s;letter-spacing:.2px}
+  .tab.active .tLabel{color:var(--orange);font-weight:800}
+  .tab .tBar{position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:32px;height:3px;background:var(--orange);border-radius:0 0 4px 4px;
+    opacity:0;transition:opacity .2s}
+  .tab.active .tBar{opacity:1}
+
+  /* PAGES */
+  .page{height:100%;display:none;flex-direction:column;overflow:hidden}
+  .page.active{display:flex}
+
+  /* CHAT */
+  #chatMsgs{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:14px}
+  .msg{display:flex;gap:10px;align-items:flex-end}
+  .msg.u{flex-direction:row-reverse}
+  .avatar{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;
+    justify-content:center;font-size:15px;flex-shrink:0}
+  .botAv{background:linear-gradient(135deg,var(--orange),#FF6B35);font-size:16px;
+    border-radius:10px;box-shadow:0 2px 8px #FF4D0044}
+  .bubble{max-width:78%;padding:11px 15px;font-size:13.5px;line-height:1.6;color:var(--white)}
+  .bubble.bot{background:var(--card2);border:1px solid var(--b2);border-radius:4px 18px 18px 18px}
+  .bubble.usr{background:linear-gradient(135deg,var(--orange),#FF6B35);
+    border-radius:18px 18px 4px 18px;box-shadow:0 2px 12px #FF4D0033}
+  .dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--orange);
+    animation:dot 1.2s ease-in-out infinite;margin:0 2px}
+  .dots span:nth-child(2){animation-delay:.2s}
+  .dots span:nth-child(3){animation-delay:.4s}
+  @keyframes dot{0%,80%,100%{transform:translateY(0);opacity:.3}40%{transform:translateY(-6px);opacity:1}}
+  #quickWrap{padding:0 14px 10px;flex-shrink:0}
+  .qLabel{color:var(--gray);font-size:11px;margin-bottom:8px;font-weight:600;letter-spacing:.5px}
+  .qBtns{display:flex;gap:7px;flex-wrap:wrap}
+  .qBtn{background:var(--card);border:1px solid var(--b2);color:var(--off);
+    padding:7px 12px;border-radius:14px;font-size:12px;transition:all .15s}
+  .qBtn:hover{border-color:var(--orange);color:var(--white)}
+  #chatBar{padding:10px 14px 14px;border-top:1px solid var(--border);
+    display:flex;gap:10px;background:var(--panel);flex-shrink:0}
+  #chatIn{flex:1;background:var(--card);border:1px solid var(--b2);color:var(--white);
+    padding:11px 16px;border-radius:22px;font-size:13.5px;outline:none;transition:border .2s;width:100%}
+  #chatIn:focus{border-color:#FF4D0088}
+  #sendBtn{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#FF6B35);
+    color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;box-shadow:0 2px 12px #FF4D0055;transition:all .2s}
+  #sendBtn:disabled{background:var(--muted);box-shadow:none}
+
+  /* SCAN */
+  .scanHdr{background:linear-gradient(135deg,#FF4D0018,var(--card2));
+    border:1px solid #FF4D0033;border-radius:18px;padding:16px;margin-bottom:14px}
+  .scanHdr h3{color:var(--white);font-weight:800;font-size:15px;margin-bottom:4px}
+  .scanHdr .sub{color:var(--orange);font-size:11px;font-weight:600;margin-bottom:8px}
+  .scanHdr p{color:var(--off);font-size:13px;line-height:1.55}
+  .dropZone{border:2px dashed var(--b2);border-radius:22px;padding:44px 20px;
+    text-align:center;cursor:pointer;background:var(--panel);transition:all .2s;margin-bottom:14px}
+  .dropZone:hover{border-color:#FF4D0088;background:var(--card)}
+  .dropZone .dIcon{font-size:52px;margin-bottom:12px}
+  .dropZone h4{color:var(--white);font-weight:700;font-size:16px;margin-bottom:6px}
+  .dropZone p{color:var(--gray);font-size:13px;margin-bottom:18px}
+  .dBtns{display:flex;gap:10px;justify-content:center}
+  .dBtn{background:var(--card2);border:1px solid var(--b2);color:var(--off);
+    padding:8px 18px;border-radius:22px;font-size:13px;font-weight:600}
+  .imgPreview{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;
+    box-shadow:0 4px 24px #00000055}
+  .imgPreview img{width:100%;max-height:260px;object-fit:cover;display:block}
+  .scanOverlay{position:absolute;inset:0;background:rgba(0,0,0,.65);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+  .spinner{width:56px;height:56px;border:3px solid var(--orange);border-radius:50%;
+    border-top-color:transparent;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .scanPhase{color:var(--orange);font-weight:700;font-size:14px;text-shadow:0 0 20px var(--orange)}
+  .analyzeBtn{width:100%;background:linear-gradient(135deg,var(--orange),#FF6B35);
+    border:none;color:#fff;padding:15px;border-radius:18px;font-weight:800;
+    font-size:15px;box-shadow:0 4px 20px #FF4D0055;margin-bottom:14px;
+    display:flex;align-items:center;justify-content:center;gap:10px}
+  .resetBtn2{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.75);
+    color:var(--white);width:30px;height:30px;border-radius:50%;font-size:14px;
+    display:flex;align-items:center;justify-content:center}
+  .resultBox{background:var(--card2);border:1px solid var(--b2);border-radius:18px;padding:16px}
+  .resultHdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .resultHdr .rtitle{color:var(--green);font-weight:800;font-size:15px}
+  .ptsBadge{margin-left:auto;background:#FF4D00EE;color:#fff;padding:2px 10px;
+    border-radius:12px;font-size:12px;font-weight:800;box-shadow:0 2px 8px #FF4D0055}
+  .resultText{color:var(--white);font-size:13px;line-height:1.75;white-space:pre-wrap;
+    word-break:break-word}
+  .scanAgainBtn{margin-top:14px;width:100%;background:none;border:1px solid #FF4D0088;
+    color:var(--orange);padding:12px;border-radius:14px;font-weight:700;font-size:14px}
+  .chipsWrap{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--card);border:1px solid var(--border);
+    color:var(--off);padding:6px 12px;border-radius:12px;font-size:12px}
+
+  /* BARCODE */
+  .bcoHdr{background:linear-gradient(135deg,#3B82F618,var(--card2));
+    border:1px solid #3B82F633;border-radius:18px;padding:16px;margin-bottom:14px}
+  .bcoHdr h3{color:var(--white);font-weight:800;font-size:15px;margin-bottom:4px}
+  .bcoHdr .sub{color:var(--blue);font-size:11px;font-weight:600;margin-bottom:8px}
+  .bcoHdr p{color:var(--off);font-size:13px;line-height:1.55}
+  .bcoInput{background:var(--card2);border:1px solid var(--b2);border-radius:18px;
+    padding:14px;margin-bottom:14px}
+  .bcoRow{display:flex;gap:8px;margin-bottom:12px}
+  .bcoField{flex:1;position:relative}
+  .bcoField .bIcon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px}
+  .bcoField input{width:100%;background:var(--panel);border:1px solid var(--b2);
+    color:var(--white);padding:11px 14px 11px 36px;border-radius:14px;font-size:13.5px;outline:none}
+  .bcoField input:focus{border-color:#3B82F688}
+  .bcoCheck{background:var(--blue);border:none;color:#fff;padding:0 18px;
+    border-radius:14px;font-weight:700;font-size:14px;white-space:nowrap}
+  .bcoCheck:disabled{background:var(--muted)}
+  .exWrap{display:flex;gap:6px;flex-wrap:wrap}
+  .exBtn{background:var(--panel);border:1px solid var(--border);color:var(--off);
+    padding:5px 11px;border-radius:11px;font-size:12px;transition:all .15s}
+  .exBtn:hover{border-color:#3B82F688;color:var(--white)}
+  .histBox{margin-bottom:14px}
+  .histItem{background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:9px 14px;display:flex;justify-content:space-between;align-items:center;
+    cursor:pointer;margin-bottom:6px}
+  .histItem span{color:var(--off);font-size:13px}
+  .histItem b{color:var(--gold);font-size:12px;font-weight:700}
+  .loadBox{background:var(--card2);border:1px solid var(--b2);border-radius:18px;
+    padding:24px;text-align:center}
+  .loadBox .lIcon{font-size:36px;margin-bottom:10px}
+  .loadBox h4{color:var(--white);font-weight:700;margin-bottom:6px}
+  .loadBox p{color:var(--gray);font-size:13px}
+  .checkAgainBtn{margin-top:14px;width:100%;background:none;border:1px solid #3B82F688;
+    color:var(--blue);padding:12px;border-radius:14px;font-weight:700;font-size:14px}
+
+  /* MISSIONS */
+  .mvCard{background:linear-gradient(135deg,#FF4D0022,#FFD60A11,var(--card2));
+    border:1px solid #FF4D0044;border-radius:20px;padding:16px;margin-bottom:12px;flex-shrink:0}
+  .mvTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .mvLvl{display:flex;align-items:center;gap:8px}
+  .mvLvl .emoji{font-size:22px}
+  .mvLvl .lname{font-size:20px;font-weight:800}
+  .mvPts{color:var(--gold);font-size:30px;font-weight:900;line-height:1}
+  .mvBar{background:var(--panel);border-radius:8px;height:8px;overflow:hidden;margin-bottom:6px}
+  .mvBarFill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--orange),var(--gold));
+    transition:width .8s ease}
+  .mvBarHint{color:var(--gray);font-size:12px;text-align:center;margin-bottom:12px}
+  .mvStats{display:flex;gap:8px}
+  .mvStat{flex:1;background:var(--panel);border-radius:12px;padding:8px 4px;
+    text-align:center;border:1px solid var(--border)}
+  .mvStat .sIcon{font-size:15px}
+  .mvStat .sNum{font-weight:800;font-size:16px;line-height:1.2}
+  .mvStat .sTxt{color:var(--gray);font-size:10px;margin-top:2px}
+  .subtabs{display:flex;gap:6px;margin-bottom:12px;flex-shrink:0}
+  .stab{flex:1;background:var(--card);border:1px solid var(--border);
+    color:var(--gray);padding:8px 0;border-radius:12px;font-size:13px;transition:all .2s}
+  .stab.on{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:700}
+  .mList{display:flex;flex-direction:column;gap:8px}
+  .mItem{background:var(--card2);border:1px solid var(--b2);border-radius:16px;
+    padding:14px;transition:all .3s}
+  .mItem.done{background:#22C55E15;border-color:#22C55E55}
+  .mRow{display:flex;gap:10px;align-items:center}
+  .mIcon{font-size:24px}
+  .mInfo{flex:1}
+  .mTitle{color:var(--white);font-weight:700;font-size:14px;margin-bottom:3px}
+  .mItem.done .mTitle{color:var(--green)}
+  .mDesc{color:var(--gray);font-size:12px;margin-bottom:8px}
+  .mGold{color:var(--gold);font-size:12px;font-weight:800}
+  .mProg{background:var(--panel);border-radius:4px;height:5px;overflow:hidden;margin-bottom:4px}
+  .mProgFill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--orange),var(--gold));transition:width .6s ease}
+  .mItem.done .mProgFill{background:var(--green)}
+  .mProgTxt{color:var(--gray);font-size:11px}
+  .bdgGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .bdg{background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:16px 12px;text-align:center;transition:all .3s;opacity:.45}
+  .bdg.unlocked{background:#FFD60A15;border-color:#FFD60A55;opacity:1}
+  .bdgIcon{font-size:30px;margin-bottom:8px}
+  .bdgIcon.locked{filter:grayscale(1)}
+  .bdgName{color:var(--gray);font-weight:700;font-size:13px;margin-bottom:4px}
+  .bdg.unlocked .bdgName{color:var(--gold)}
+  .bdgDesc{color:var(--muted);font-size:11px}
+  .bdgTag{display:inline-block;background:#FFD60A22;border:1px solid #FFD60A55;
+    color:var(--gold);padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;
+    letter-spacing:.5px;margin-top:8px}
+  .lbBoard{background:var(--card2);border:1px solid var(--b2);border-radius:18px;overflow:hidden}
+  .lbRow{display:flex;align-items:center;gap:12px;padding:14px 16px;
+    border-bottom:1px solid var(--border)}
+  .lbRow:last-child{border-bottom:none}
+  .lbRow.you{background:#FF4D0018}
+  .lbRank{font-size:20px;width:28px;text-align:center;flex-shrink:0}
+  .lbEmoji{font-size:18px}
+  .lbName{flex:1;font-size:14px;color:var(--white)}
+  .lbRow.you .lbName{color:var(--orange);font-weight:800}
+  .lbPts{color:var(--gold);font-weight:800;font-size:15px}
+
+  /* TOAST */
+  #toast{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);
+    background:linear-gradient(135deg,var(--orange),#FF6B35);color:#fff;
+    padding:9px 20px;border-radius:22px;font-size:13px;font-weight:700;
+    box-shadow:0 4px 24px #FF4D0066;white-space:nowrap;z-index:100;
+    pointer-events:none;opacity:0;transition:opacity .3s;display:none}
+
+  @keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+  .fadein{animation:fadeIn .2s ease}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- API KEY MODAL -->
+  <div id="keyModal">
+    <div class="kmBox">
+      <div style="font-size:40px;text-align:center;margin-bottom:12px">♻️</div>
+      <h2 style="text-align:center;margin-bottom:6px">Welcome to <span style="color:var(--orange)">WasteWise</span></h2>
+      <p style="text-align:center">Enter your Anthropic API key to power the AI features. Your key stays in your browser only.</p>
+      <input type="password" id="apiKeyIn" placeholder="sk-ant-api03-..." autocomplete="off"/>
+      <button onclick="startApp()">🚀  Launch WasteWise</button>
+      <div class="note">Get a free key at <b>console.anthropic.com</b></div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div id="hdr">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="logo">♻</div>
+      <div class="logoText">
+        <b>WASTE<span>WISE</span></b><br>
+        <small>Scan. Recycle. Earn. 🌿</small>
+      </div>
+    </div>
+    <div>
+      <div class="pts">⭐ <b id="hdrPts">0</b> <small>pts</small></div>
+      <div class="lvl" id="hdrLvl">🌱 Eco Newbie</div>
+    </div>
+  </div>
+
+  <!-- CHAT PAGE -->
+  <div class="page active fadein" id="pageChat">
+    <div id="chatMsgs">
+      <div class="msg">
+        <div class="avatar botAv">♻</div>
+        <div class="bubble bot">Hey! I'm <b>WasteBot</b> 🤖♻️<br><br>Your AI guide to smarter waste management. Ask me about recycling, e-waste disposal, how to sell old electronics, or going zero-waste!<br><br>What's on your mind today? 🌿</div>
+      </div>
+    </div>
+    <div id="quickWrap">
+      <div class="qLabel">QUICK QUESTIONS</div>
+      <div class="qBtns">
+        <button class="qBtn" onclick="quickSend('How can I sell my old smartphone?')">📱 Sell old phone?</button>
+        <button class="qBtn" onclick="quickSend('How do I safely dispose of old batteries?')">🔋 Battery disposal</button>
+        <button class="qBtn" onclick="quickSend('What common household items can be recycled?')">♻️ What recycles?</button>
+        <button class="qBtn" onclick="quickSend('What should I do with an old laptop — sell, donate, or recycle?')">💻 Old laptop guide</button>
+        <button class="qBtn" onclick="quickSend('How do I find an e-waste collection center near me?')">🗑️ E-waste near me</button>
+        <button class="qBtn" onclick="quickSend('Give me 5 practical tips to start a zero-waste lifestyle.')">🌿 Zero waste tips</button>
+      </div>
+    </div>
+    <div id="chatBar">
+      <input id="chatIn" placeholder="Ask about waste, recycling, e-waste..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+      <button id="sendBtn" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+
+  <!-- SCAN PAGE -->
+  <div class="page fadein" id="pageScan">
+    <div class="scr">
+      <div class="scanHdr">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+          <span style="font-size:26px">🔍</span>
+          <div>
+            <h3>AI Product Scanner</h3>
+            <div class="sub">POWERED BY CLAUDE AI • LIKE GOOGLE LENS</div>
+          </div>
+        </div>
+        <p>Point camera at any electronic or product. AI instantly identifies it, checks e-waste status, estimates resale value, and guides proper disposal.</p>
+      </div>
+      <div id="scanEmpty">
+        <div class="dropZone" onclick="document.getElementById('fileIn').click()">
+          <div class="dIcon">📷</div>
+          <h4>Tap to Scan a Product</h4>
+          <p>Take a photo or upload from gallery</p>
+          <div class="dBtns"><div class="dBtn">📷 Camera</div><div class="dBtn">🖼️ Gallery</div></div>
+        </div>
+        <div class="qLabel">WHAT YOU CAN SCAN</div>
+        <div class="chipsWrap">
+          <div class="chip">📱 Smartphones</div><div class="chip">💻 Laptops</div>
+          <div class="chip">🖨️ Printers</div><div class="chip">🔋 Batteries</div>
+          <div class="chip">📺 TVs</div><div class="chip">🎮 Gaming gear</div>
+          <div class="chip">🔌 Cables</div><div class="chip">⌨️ Keyboards</div>
+        </div>
+      </div>
+      <div id="scanPreview" style="display:none">
+        <div class="imgPreview">
+          <img id="prevImg" src="" alt="Product"/>
+          <div id="scanOv" style="display:none" class="scanOverlay">
+            <div class="spinner"></div>
+            <div class="scanPhase" id="scanPhaseTxt">Identifying product...</div>
+          </div>
+          <button class="resetBtn2" onclick="resetScan()">✕</button>
+        </div>
+        <button class="analyzeBtn" id="analyzeBtn" onclick="analyzeImg()">🔍 Analyze with AI</button>
+        <div id="scanResult" style="display:none" class="resultBox">
+          <div class="resultHdr">
+            <span style="font-size:22px">✅</span>
+            <span class="rtitle">Analysis Complete</span>
+            <span class="ptsBadge" id="scanPtsBadge">+15 pts</span>
+          </div>
+          <div class="resultText" id="scanResultTxt"></div>
+          <button class="scanAgainBtn" onclick="resetScan();document.getElementById('fileIn').click()">📸 Scan Another Item</button>
+        </div>
+      </div>
+      <input type="file" id="fileIn" accept="image/*" capture="environment" onchange="handleFile(this)" style="display:none"/>
+    </div>
+  </div>
+
+  <!-- BARCODE PAGE -->
+  <div class="page fadein" id="pageBarcode">
+    <div class="scr">
+      <div class="bcoHdr">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+          <span style="font-size:26px">📦</span>
+          <div>
+            <h3>Eco Product Checker</h3>
+            <div class="sub">BARCODE OR PRODUCT NAME ANALYSIS</div>
+          </div>
+        </div>
+        <p>Enter any barcode number or product name to get eco-friendliness rating, recyclability info, and sustainable alternatives instantly.</p>
+      </div>
+      <div class="bcoInput">
+        <div class="bcoRow">
+          <div class="bcoField">
+            <span class="bIcon">🔎</span>
+            <input id="bcoIn" placeholder="Product name or barcode number..." onkeydown="if(event.key==='Enter')checkProduct()"/>
+          </div>
+          <button class="bcoCheck" id="bcoBtn" onclick="checkProduct()">Check</button>
+        </div>
+        <div class="qLabel" style="margin-bottom:8px">TRY THESE</div>
+        <div class="exWrap">
+          <button class="exBtn" onclick="setAndCheck('Plastic water bottle')">Plastic water bottle</button>
+          <button class="exBtn" onclick="setAndCheck('iPhone charger')">iPhone charger</button>
+          <button class="exBtn" onclick="setAndCheck('AA batteries')">AA batteries</button>
+          <button class="exBtn" onclick="setAndCheck('LED light bulb')">LED bulb</button>
+          <button class="exBtn" onclick="setAndCheck('Styrofoam cup')">Styrofoam cup</button>
+          <button class="exBtn" onclick="setAndCheck('Bamboo toothbrush')">Bamboo toothbrush</button>
+        </div>
+      </div>
+      <div id="bcoHistWrap" style="display:none" class="histBox">
+        <div class="qLabel" style="margin-bottom:8px">RECENT CHECKS</div>
+        <div id="bcoHist"></div>
+      </div>
+      <div id="bcoLoading" style="display:none" class="loadBox">
+        <div class="lIcon">🔍</div>
+        <h4>Analyzing product...</h4>
+        <p>Checking eco ratings, recyclability & alternatives</p>
+        <div class="dots" style="margin-top:12px;display:flex;justify-content:center">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <div id="bcoResult" style="display:none" class="resultBox">
+        <div class="resultHdr">
+          <span style="font-size:22px">📊</span>
+          <span class="rtitle" style="color:var(--blue)">Eco Analysis Ready</span>
+          <span class="ptsBadge">+10 pts</span>
+        </div>
+        <div class="resultText" id="bcoResultTxt"></div>
+        <button class="checkAgainBtn" onclick="resetBco()">🔄 Check Another Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSIONS PAGE -->
+  <div class="page fadein" id="pageMissions">
+    <div style="padding:14px 14px 0;flex-shrink:0">
+      <div class="mvCard">
+        <div class="mvTop">
+          <div class="mvLvl">
+            <span class="emoji" id="mvEmoji">🌱</span>
+            <span class="lname" id="mvLname" style="color:var(--gray)">Eco Newbie</span>
+          </div>
+          <div style="text-align:right">
+            <div style="color:var(--gray);font-size:11px;font-weight:600;letter-spacing:.5px">TOTAL POINTS</div>
+            <div class="mvPts" id="mvPts">0</div>
+          </div>
+        </div>
+        <div class="mvBar"><div class="mvBarFill" id="mvBarFill" style="width:0%"></div></div>
+        <div class="mvBarHint" id="mvBarHint">50 pts to ♻️ Recycler</div>
+        <div class="mvStats">
+          <div class="mvStat"><div class="sIcon">💬</div><div class="sNum" id="sCh" style="color:var(--orange)">0</div><div class="sTxt">Chats</div></div>
+          <div class="mvStat"><div class="sIcon">📸</div><div class="sNum" id="sSc" style="color:var(--purple)">0</div><div class="sTxt">Scans</div></div>
+          <div class="mvStat"><div class="sIcon">📦</div><div class="sNum" id="sBc" style="color:var(--blue)">0</div><div class="sTxt">Checks</div></div>
+          <div class="mvStat"><div class="sIcon">♻️</div><div class="sNum" id="sEw" style="color:var(--green)">0</div><div class="sTxt">E-Waste</div></div>
+        </div>
+      </div>
+      <div class="subtabs">
+        <button class="stab on" onclick="switchSubtab('missions',this)">🎯 Missions</button>
+        <button class="stab" onclick="switchSubtab('badges',this)">🏅 Badges</button>
+        <button class="stab" onclick="switchSubtab('leaderboard',this)">🏆 Board</button>
+      </div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:0 14px 20px">
+      <div id="stMissions"></div>
+      <div id="stBadges" style="display:none"></div>
+      <div id="stLeaderboard" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div id="tabs">
+    <button class="tab active" onclick="switchTab('chat',this)">
+      <div class="tBar"></div><div class="tIcon">💬</div><div class="tLabel">WasteBot</div>
+    </button>
+    <button class="tab" onclick="switchTab('scan',this)">
+      <div class="tBar"></div><div class="tIcon">📸</div><div class="tLabel">AI Scan</div>
+    </button>
+    <button class="tab" onclick="switchTab('barcode',this)">
+      <div class="tBar"></div><div class="tIcon">📦</div><div class="tLabel">Eco Check</div>
+    </button>
+    <button class="tab" onclick="switchTab('missions',this)">
+      <div class="tBar"></div><div class="tIcon">🎯</div><div class="tLabel">Missions</div>
+    </button>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────
+let API_KEY = '';
+let points = 0;
+let stats = {chats:0, scans:0, barcodes:0, ewaste:0};
+let chatHistory = [];
+let bcoHistory = [];
+let scanB64 = null, scanType = 'image/jpeg';
+let scanning = false, bchecking = false, chatLoading = false;
+let phaseTimer = null;
+let toastTimer = null;
+
+const SCAN_PHASES = ['Identifying product...','Checking e-waste status...','Estimating resale value...','Finding disposal options...'];
+let phaseIdx = 0;
+
+const LEVELS = [
+  {name:'Eco Newbie',emoji:'🌱',min:0,color:'var(--gray)'},
+  {name:'Recycler',emoji:'♻️',min:50,color:'var(--green)'},
+  {name:'Green Mind',emoji:'🌿',min:150,color:'var(--teal)'},
+  {name:'Eco Warrior',emoji:'⚡',min:300,color:'var(--orange)'},
+  {name:'Green Hero',emoji:'🏆',min:500,color:'var(--gold)'},
+  {name:'Planet Saver',emoji:'🌍',min:1000,color:'#FF6B9D'},
+];
+
+const MISSIONS_DEF = [
+  {id:1,title:'First Words',icon:'💬',pts:10,desc:'Send your first message to WasteBot',key:'chats',target:1},
+  {id:2,title:'Curious Mind',icon:'🧠',pts:30,desc:'Ask 5 waste questions',key:'chats',target:5},
+  {id:3,title:'Chat Addict',icon:'🏅',pts:75,desc:'Have 15 waste conversations',key:'chats',target:15},
+  {id:4,title:'First Scan',icon:'📸',pts:20,desc:'AI-scan your first product',key:'scans',target:1},
+  {id:5,title:'Scan Hero',icon:'🔍',pts:60,desc:'Scan 5 items for analysis',key:'scans',target:5},
+  {id:6,title:'Barcode Explorer',icon:'📦',pts:15,desc:'Check your first barcode',key:'barcodes',target:1},
+  {id:7,title:'Eco Shopper',icon:'🛒',pts:50,desc:'Check 5 products',key:'barcodes',target:5},
+  {id:8,title:'E-Waste Hunter',icon:'♻️',pts:80,desc:'Identify 3 e-waste items via scan',key:'ewaste',target:3},
+  {id:9,title:'Eco Warrior',icon:'🌍',pts:150,desc:'Reach 200 total points',key:'points',target:200},
+  {id:10,title:'Planet Saver',icon:'🌱',pts:300,desc:'Reach 500 total points',key:'points',target:500},
+];
+
+const BADGES = [
+  {icon:'🌱',name:'Eco Start',desc:'Complete first action',check:()=>points>=5},
+  {icon:'♻️',name:'Recycler',desc:'Reach 50 points',check:()=>points>=50},
+  {icon:'📸',name:'Scanner',desc:'Scan first product',check:()=>stats.scans>=1},
+  {icon:'💬',name:'Chatbot Fan',desc:'5 chat sessions',check:()=>stats.chats>=5},
+  {icon:'📦',name:'Eco Shopper',desc:'3 barcode checks',check:()=>stats.barcodes>=3},
+  {icon:'⚡',name:'E-Waste Expert',desc:'ID 3 e-waste items',check:()=>stats.ewaste>=3},
+  {icon:'🏆',name:'Eco Warrior',desc:'Reach 300 points',check:()=>points>=300},
+  {icon:'🌍',name:'Planet Saver',desc:'Reach 1000 points',check:()=>points>=1000},
+];
+
+const LB_STATIC = [
+  {name:'EcoHero99',pts:1240,emoji:'🌍'},
+  {name:'GreenQueen',pts:980,emoji:'♻️'},
+  {name:'CycleKing',pts:660,emoji:'🔋'},
+  {name:'RecyclePro',pts:340,emoji:'🌱'},
+  {name:'EcoNewbie',pts:120,emoji:'🌿'},
+];
+
+const WASTE_SYS = `You are WasteBot — the intelligent AI assistant for the WasteWise app. Your personality is helpful, encouraging, and eco-passionate.
+
+You EXCLUSIVELY answer questions about:
+• Waste management (household, industrial, organic, plastic, metal, paper)
+• E-waste (electronics, phones, laptops, batteries, cables, printers, TVs, circuit boards)
+• Recycling & upcycling methods and tips
+• Environmental impact of improper disposal
+• How to sell, donate, or trade-in old electronics
+• Eco-friendly shopping and product choices
+• Government recycling programs and drop-off locations
+• Composting and zero-waste living tips
+
+For e-waste ALWAYS cover: ♻️ Recyclable? | 💰 Resale value | 🗑️ Disposal method | ⚠️ Environmental harm
+
+If asked ANYTHING unrelated: "I'm WasteBot — I specialize only in waste & eco topics! Ask me about recycling, e-waste, or going green 🌿"
+
+Be concise (max 3-4 short paragraphs), use emojis naturally, end with an actionable tip.`;
+
+// ── UTILS ──────────────────────────────────────────────────────────
+function getLevel(pts){ let lv=LEVELS[0]; for(const l of LEVELS){if(pts>=l.min)lv=l;else break;} return lv; }
+function getNextLevel(pts){ for(const l of LEVELS){if(pts<l.min)return l;} return null; }
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  clearTimeout(toastTimer);
+  setTimeout(()=>t.style.opacity='1',10);
+  toastTimer=setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.style.display='none',300);},2800);
+}
+
+function addPoints(amt,key){
+  const oldLv=getLevel(points);
+  points+=amt;
+  if(key&&key!=='points') stats[key]=(stats[key]||0)+1;
+  const newLv=getLevel(points);
+  updateHeader();
+  updateMissionsPage();
+  if(newLv.name!==oldLv.name) showToast(`🎉 Level Up! You're now ${newLv.emoji} ${newLv.name}!`);
+  else showToast(`+${amt} pts earned! 🌿`);
+}
+
+function updateHeader(){
+  document.getElementById('hdrPts').textContent=points;
+  const lv=getLevel(points);
+  document.getElementById('hdrLvl').textContent=`${lv.emoji} ${lv.name}`;
+  document.getElementById('hdrLvl').style.color=lv.color;
+}
+
+// ── APP START ─────────────────────────────────────────────────────
+function startApp(){
+  const key=document.getElementById('apiKeyIn').value.trim();
+  if(!key||!key.startsWith('sk-ant')){alert('Please enter a valid Anthropic API key (starts with sk-ant)');return;}
+  API_KEY=key;
+  document.getElementById('keyModal').style.display='none';
+  updateMissionsPage();
+}
+
+// ── TAB SWITCHING ─────────────────────────────────────────────────
+function switchTab(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page'+name.charAt(0).toUpperCase()+name.slice(1)).classList.add('active');
+  el.classList.add('active');
+  if(name==='missions') updateMissionsPage();
+}
+function switchSubtab(name,el){
+  document.querySelectorAll('.stab').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+  ['stMissions','stBadges','stLeaderboard'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('st'+name.charAt(0).toUpperCase()+name.slice(1)).style.display='';
+}
+
+// ── CLAUDE API ────────────────────────────────────────────────────
+async function callClaude({messages,system='',imageB64=null,mediaType='image/jpeg'}){
+  let msgs;
+  if(imageB64){
+    msgs=[{role:'user',content:[
+      {type:'image',source:{type:'base64',media_type:mediaType,data:imageB64}},
+      {type:'text',text:messages[messages.length-1].content}
+    ]}];
+  } else { msgs=messages; }
+  const body={model:'claude-sonnet-4-20250514',max_tokens:1000,messages:msgs};
+  if(system) body.system=system;
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify(body)
+  });
+  const d=await r.json();
+  if(d.error) throw new Error(d.error.message);
+  return d.content?.map(b=>b.type==='text'?b.text:'').join('')||'';
+}
+
+// ── CHAT ──────────────────────────────────────────────────────────
+function addBubble(role,content){
+  const wrap=document.getElementById('chatMsgs');
+  const row=document.createElement('div');
+  row.className='msg'+(role==='user'?' u':'');
+  const av=document.createElement('div');
+  av.className='avatar '+(role==='user'?'':'botAv');
+  av.textContent=role==='user'?'👤':'♻';
+  const bub=document.createElement('div');
+  bub.className='bubble '+(role==='user'?'usr':'bot');
+  bub.innerHTML=content.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+  if(role==='user'){row.appendChild(bub);row.appendChild(av);}
+  else{row.appendChild(av);row.appendChild(bub);}
+  wrap.appendChild(row);
+  wrap.scrollTop=wrap.scrollHeight;
+  return row;
+}
+
+function addTyping(){
+  const wrap=document.getElementById('chatMsgs');
+  const row=document.createElement('div'); row.className='msg'; row.id='typingRow';
+  const av=document.createElement('div'); av.className='avatar botAv'; av.textContent='♻';
+  const bub=document.createElement('div'); bub.className='bubble bot';
+  bub.innerHTML='<div class="dots"><span></span><span></span><span></span></div>';
+  row.appendChild(av); row.appendChild(bub); wrap.appendChild(row);
+  wrap.scrollTop=wrap.scrollHeight;
+}
+function removeTyping(){ const r=document.getElementById('typingRow'); if(r)r.remove(); }
+
+async function sendMsg(){
+  if(chatLoading) return;
+  const inp=document.getElementById('chatIn');
+  const msg=inp.value.trim(); if(!msg) return;
+  inp.value='';
+  document.getElementById('quickWrap').style.display='none';
+  addBubble('user',msg);
+  chatHistory.push({role:'user',content:msg});
+  chatLoading=true;
+  document.getElementById('sendBtn').disabled=true;
+  addTyping();
+  try{
+    const reply=await callClaude({messages:chatHistory.slice(-10),system:WASTE_SYS});
+    removeTyping();
+    chatHistory.push({role:'assistant',content:reply});
+    addBubble('assistant',reply);
+    addPoints(5,'chats');
+  }catch(e){
+    removeTyping();
+    addBubble('assistant','Oops! Connection issue. Please try again 🔄');
+  }
+  chatLoading=false;
+  document.getElementById('sendBtn').disabled=false;
+}
+function quickSend(q){
+  document.getElementById('chatIn').value=q;
+  sendMsg();
+}
+
+// ── SCAN ──────────────────────────────────────────────────────────
+function handleFile(input){
+  const file=input.files[0]; if(!file) return;
+  scanType=file.type||'image/jpeg';
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const src=e.target.result;
+    scanB64=src.split(',')[1];
+    document.getElementById('prevImg').src=src;
+    document.getElementById('scanEmpty').style.display='none';
+    document.getElementById('scanPreview').style.display='block';
+    document.getElementById('analyzeBtn').style.display='flex';
+    document.getElementById('scanResult').style.display='none';
+  };
+  reader.readAsDataURL(file);
+  input.value='';
+}
+
+function resetScan(){
+  scanB64=null;
+  document.getElementById('scanEmpty').style.display='block';
+  document.getElementById('scanPreview').style.display='none';
+  document.getElementById('scanOv').style.display='none';
+  clearInterval(phaseTimer);
+}
+
+async function analyzeImg(){
+  if(!scanB64||scanning) return;
+  scanning=true;
+  document.getElementById('analyzeBtn').style.display='none';
+  document.getElementById('scanOv').style.display='flex';
+  phaseIdx=0;
+  document.getElementById('scanPhaseTxt').textContent=SCAN_PHASES[0];
+  phaseTimer=setInterval(()=>{phaseIdx=(phaseIdx+1)%SCAN_PHASES.length;document.getElementById('scanPhaseTxt').textContent=SCAN_PHASES[phaseIdx];},1800);
+
+  const prompt=`You are analyzing this item for WasteWise. Give a structured analysis:
+
+## 🏷️ PRODUCT IDENTIFICATION
+What is this item? Brand, type, approximate age.
+
+## ⚡ E-WASTE STATUS
+Is this e-waste? Answer: YES / NO / PARTIALLY + 1-sentence reason.
+
+## 💰 RESALE & DONATION VALUE
+- Can it be resold? Yes/No/Maybe + estimated value (INR)
+- Best platforms: OLX, Cashify, Amazon Renewed, eBay, donation centers
+
+## ♻️ RECYCLING BREAKDOWN
+- Recyclable parts? (list them)
+- Hazardous parts? (list them)
+- Recyclability score: X/5
+
+## 🗑️ DISPOSAL GUIDE
+Step-by-step: how to properly dispose of this item in India
+
+## ⚠️ ENVIRONMENTAL RISK
+What happens if thrown in regular trash? (1-2 sentences)
+
+## 🌿 ECO SCORE: X/10
+(10 = most critical to dispose properly)
+
+If this is NOT a product: say "Please scan a product or electronic device! 📸"`;
+
+  try{
+    const result=await callClaude({messages:[{role:'user',content:prompt}],imageB64:scanB64,mediaType:scanType});
+    clearInterval(phaseTimer);
+    document.getElementById('scanOv').style.display='none';
+    document.getElementById('scanResultTxt').textContent=result;
+    document.getElementById('scanResult').style.display='block';
+    const isEwaste=/E-WASTE STATUS[\s\S]*?\bYES\b/i.test(result);
+    const pts=isEwaste?25:15;
+    document.getElementById('scanPtsBadge').textContent=`+${pts} pts`;
+    addPoints(pts,'scans');
+    if(isEwaste) stats.ewaste=(stats.ewaste||0)+1;
+  }catch(e){
+    clearInterval(phaseTimer);
+    document.getElementById('scanOv').style.display='none';
+    document.getElementById('analyzeBtn').style.display='flex';
+    showToast('Analysis failed — try again 🔄');
+  }
+  scanning=false;
+}
+
+// ── BARCODE ───────────────────────────────────────────────────────
+function setAndCheck(q){ document.getElementById('bcoIn').value=q; checkProduct(); }
+
+async function checkProduct(){
+  if(bchecking) return;
+  const q=document.getElementById('bcoIn').value.trim(); if(!q) return;
+  bchecking=true;
+  document.getElementById('bcoBtn').disabled=true;
+  document.getElementById('bcoBtn').textContent='...';
+  document.getElementById('bcoResult').style.display='none';
+  document.getElementById('bcoHistWrap').style.display='none';
+  document.getElementById('bcoLoading').style.display='block';
+
+  const isBarcode=/^\d{6,}$/.test(q);
+  const prompt=`Product: "${q}"
+${isBarcode?'(This is a barcode — analyze the likely product category)':''}
+
+Provide a complete eco-analysis:
+
+## 🌿 ECO RATING: ⭐ X / 5
+(1=very harmful, 5=very eco-friendly)
+
+## 📦 PRODUCT OVERVIEW
+What is this? Category, common use.
+
+## ♻️ RECYCLABILITY
+- Packaging recyclable? ✅/❌ + reason
+- Product recyclable? ✅/❌ + reason
+- Hazardous materials? ⚠️ Yes/No
+
+## 🌍 ENVIRONMENTAL FOOTPRINT
+- Carbon footprint: Low / Medium / High
+- Main concern (1 sentence)
+
+## 💚 ECO-FRIENDLY ALTERNATIVES (India-available)
+Name 2-3 greener alternatives
+
+## 🗑️ END-OF-LIFE DISPOSAL
+How to dispose/recycle this in India specifically
+
+## ✅ VERDICT
+Buy it? Yes / No / Only if needed — one sentence why.`;
+
+  try{
+    const result=await callClaude({messages:[{role:'user',content:prompt}]});
+    document.getElementById('bcoLoading').style.display='none';
+    document.getElementById('bcoResultTxt').textContent=result;
+    document.getElementById('bcoResult').style.display='block';
+    const ratingMatch=result.match(/ECO RATING.*?(\d)/);
+    const rating=ratingMatch?ratingMatch[1]+'⭐':'?';
+    bcoHistory=[{query:q,rating},...bcoHistory.slice(0,4)];
+    addPoints(10,'barcodes');
+  }catch(e){
+    document.getElementById('bcoLoading').style.display='none';
+    showToast('Analysis failed — try again 🔄');
+  }
+  bchecking=false;
+  document.getElementById('bcoBtn').disabled=false;
+  document.getElementById('bcoBtn').textContent='Check';
+}
+
+function resetBco(){
+  document.getElementById('bcoResult').style.display='none';
+  document.getElementById('bcoIn').value='';
+  renderBcoHist();
+}
+
+function renderBcoHist(){
+  if(!bcoHistory.length){document.getElementById('bcoHistWrap').style.display='none';return;}
+  document.getElementById('bcoHistWrap').style.display='block';
+  document.getElementById('bcoHist').innerHTML=bcoHistory.map(h=>`
+    <div class="histItem" onclick="setAndCheck('${h.query}')">
+      <span>📦 ${h.query}</span><b>${h.rating}/5 ⭐</b>
+    </div>`).join('');
+}
+
+// ── MISSIONS PAGE ─────────────────────────────────────────────────
+function updateMissionsPage(){
+  // Header
+  const lv=getLevel(points), nextLv=getNextLevel(points);
+  document.getElementById('mvEmoji').textContent=lv.emoji;
+  document.getElementById('mvLname').textContent=lv.name;
+  document.getElementById('mvLname').style.color=lv.color;
+  document.getElementById('mvPts').textContent=points;
+  document.getElementById('sCh').textContent=stats.chats||0;
+  document.getElementById('sSc').textContent=stats.scans||0;
+  document.getElementById('sBc').textContent=stats.barcodes||0;
+  document.getElementById('sEw').textContent=stats.ewaste||0;
+  const prog=nextLv?Math.min(((points-lv.min)/(nextLv.min-lv.min))*100,100):100;
+  document.getElementById('mvBarFill').style.width=prog+'%';
+  document.getElementById('mvBarHint').textContent=nextLv?`${nextLv.min-points} pts to ${nextLv.emoji} ${nextLv.name}`:'🏆 Max Level Reached!';
+
+  // Missions
+  document.getElementById('stMissions').innerHTML=MISSIONS_DEF.map(m=>{
+    const val=m.key==='points'?points:(stats[m.key]||0);
+    const done=val>=m.target;
+    const p=Math.min((val/m.target)*100,100);
+    return `<div class="mItem ${done?'done':''}" style="margin-bottom:8px">
+      <div class="mRow">
+        <span class="mIcon">${m.icon}</span>
+        <div class="mInfo">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+            <span class="mTitle">${m.title}</span>
+            <span class="mGold">+${m.pts} pts</span>
+          </div>
+          <div class="mDesc">${m.desc}</div>
+          <div class="mProg"><div class="mProgFill" style="width:${p}%"></div></div>
+          <div class="mProgTxt">${done?'✅ Completed!':Math.min(val,m.target)+' / '+m.target}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Badges
+  document.getElementById('stBadges').innerHTML=`<div class="bdgGrid">${BADGES.map(b=>{
+    const u=b.check();
+    return `<div class="bdg ${u?'unlocked':''}">
+      <div class="bdgIcon ${u?'':'locked'}">${b.icon}</div>
+      <div class="bdgName">${b.name}</div>
+      <div class="bdgDesc">${b.desc}</div>
+      ${u?'<div class="bdgTag">UNLOCKED</div>':''}
+    </div>`;
+  }).join('')}</div>`;
+
+  // Leaderboard
+  const board=[...LB_STATIC,{name:'You',pts:points,emoji:lv.emoji,you:true}]
+    .sort((a,b)=>b.pts-a.pts).map((p,i)=>({...p,rank:i+1}));
+  document.getElementById('stLeaderboard').innerHTML=`<div class="lbBoard">${board.map(p=>`
+    <div class="lbRow ${p.you?'you':''}">
+      <span class="lbRank">${p.rank===1?'🥇':p.rank===2?'🥈':p.rank===3?'🥉':'<span style="color:var(--gray);font-size:15px">#'+p.rank+'</span>'}</span>
+      <span class="lbEmoji">${p.emoji}</span>
+      <span class="lbName">${p.name}${p.you?' (You)':''}</span>
+      <span class="lbPts">${p.pts}</span>
+    </div>`).join('')}</div>`;
+}
+
+// Init
+updateMissionsPage();
+</script>
+</body>
+</html>
